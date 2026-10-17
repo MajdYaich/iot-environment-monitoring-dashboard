@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>IoT Control Panel</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:Arial;
+        }
+
+        body{
+            background:#0f172a;
+            color:white;
+            padding:40px;
+        }
+
+        h1{
+            margin-bottom:30px;
+            color:#38bdf8;
+        }
+
+        .container{
+            width:100%;
+            max-width:1200px;
+            margin:auto;
+        }
+
+        .grid{
+            display:grid;
+            grid-template-columns:350px 1fr;
+            gap:30px;
+        }
+
+        .card{
+            background:#1e293b;
+            padding:25px;
+            border-radius:15px;
+            box-shadow:0 0 10px rgba(0,0,0,0.3);
+        }
+
+        .card h2{
+            margin-bottom:20px;
+            color:#34d399;
+        }
+
+        input{
+            width:100%;
+            padding:12px;
+            margin-bottom:15px;
+            border:none;
+            border-radius:8px;
+            background:#334155;
+            color:white;
+            font-size:15px;
+        }
+
+        input.hidden-input {
+            display: none;
+        }
+
+        .input-mode-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 8px;
+        }
+
+        .input-mode-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .toggle-switch {
+            width: 50px;
+            height: 28px;
+            background: #334155;
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .toggle-switch.active {
+            background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+            border-color: rgba(59, 130, 246, 0.6);
+        }
+
+        .toggle-switch-thumb {
+            width: 24px;
+            height: 24px;
+            background: white;
+            border-radius: 12px;
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle-switch.active .toggle-switch-thumb {
+            left: 24px;
+        }
+
+        .toggle-modes {
+            display: flex;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+
+        .input-section {
+            transition: all 0.3s ease;
+        }
+
+        .input-section.hidden {
+            display: none;
+        }
+
+        button{
+            width:100%;
+            padding:12px;
+            border:none;
+            border-radius:8px;
+            background:#38bdf8;
+            color:white;
+            font-size:16px;
+            cursor:pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover{
+            opacity:0.9;
+            transform: scale(1.02);
+        }
+
+        table{
+            width:100%;
+            border-collapse:collapse;
+        }
+
+        th{
+            background:#334155;
+            padding:15px;
+            text-align:left;
+        }
+
+        td{
+            padding:15px;
+            border-bottom:1px solid #475569;
+        }
+
+        tr:hover{
+            background:#273449;
+        }
+
+        .action-icons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .action-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            padding: 0;
+        }
+
+        .edit-btn {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2) 0%, rgba(59, 130, 246, 0.1) 100%);
+            color: #60A5FA;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .edit-btn:hover {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3) 0%, rgba(59, 130, 246, 0.2) 100%);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.3);
+        }
+
+        .delete-btn {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.2) 0%, rgba(239, 68, 68, 0.1) 100%);
+            color: #FCA5A5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .delete-btn:hover {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.3) 0%, rgba(239, 68, 68, 0.2) 100%);
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: #1e293b;
+            margin: 10% auto;
+            padding: 30px;
+            border: 1px solid #475569;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { 
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            color: #38bdf8;
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+
+        .close {
+            color: #94a3b8;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .close:hover {
+            color: #e2e8f0;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+        }
+
+        .cancel-btn {
+            background: #475569;
+        }
+
+        .cancel-btn:hover {
+            background: #64748b;
+        }
+
+        /* WHEEL PICKER STYLES */
+        .wheel-container {
+            margin-bottom: 20px;
+        }
+
+        .wheel-label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .wheel-wrapper {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(16, 185, 129, 0.05) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wheel-picker {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-y: scroll;
+            scroll-behavior: smooth;
+            scroll-snap-type: y mandatory;
+            position: relative;
+        }
+
+        .wheel-picker::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .wheel-picker::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .wheel-picker::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #3B82F6 0%, #10B981 100%);
+            border-radius: 10px;
+        }
+
+        .wheel-item {
+            width: 100%;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #94a3b8;
+            scroll-snap-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .wheel-item:hover {
+            color: #38bdf8;
+            font-size: 1.4rem;
+        }
+
+        .wheel-item.active {
+            color: #38bdf8;
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: rgba(59, 130, 246, 0.1);
+            border-radius: 8px;
+        }
+
+        .wheel-display {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15) 0%, rgba(16, 185, 129, 0.1) 100%);
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        input[type="hidden"] {
+            display: none;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div style="padding: 20px; background: #0f172a; border-bottom: 1px solid #475569;">
+    <a href="/" style="color: #38bdf8; text-decoration: none; font-size: 18px;">
+        <i class="fas fa-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+
+<div class="container">
+
+    <h1>IoT Smart Dashboard</h1>
+
+    <div class="grid">
+
+        <!-- INSERT FORM -->
+        <div class="card">
+
+            <h2>Insert Data</h2>
+
+            <form action="/insert" method="POST" id="wheelForm">
+
+                <!-- Input Mode Toggle -->
+                <div class="input-mode-toggle">
+                    <div>
+                        <span class="input-mode-label">
+                            <i class="fas fa-cog"></i> Input Method
+                        </span>
+                    </div>
+                    <div class="toggle-modes">
+                        <span id="modeLabel">Wheel</span>
+                        <div class="toggle-switch active" id="inputToggle">
+                            <div class="toggle-switch-thumb"></div>
+                        </div>
+                        <span>Type</span>
+                    </div>
+                </div>
+
+                <!-- WHEEL INPUT MODE -->
+                <div class="input-section" id="wheelSection">
+                    <!-- Temperature Wheel -->
+                    <div class="wheel-container">
+                        <label class="wheel-label">🌡️ Temperature (°C)</label>
+                        <div class="wheel-wrapper">
+                            <div class="wheel-picker" id="tempWheel">
+                                <!-- Generated by JavaScript -->
+                            </div>
+                        </div>
+                        <div class="wheel-display" id="tempDisplay">18°C</div>
+                        <input type="hidden" name="temperature" id="tempInput" value="18">
+                    </div>
+
+                    <!-- Humidity Wheel -->
+                    <div class="wheel-container">
+                        <label class="wheel-label">💧 Humidity (%)</label>
+                        <div class="wheel-wrapper">
+                            <div class="wheel-picker" id="humidityWheel">
+                                <!-- Generated by JavaScript -->
+                            </div>
+                        </div>
+                        <div class="wheel-display" id="humidityDisplay">50%</div>
+                        <input type="hidden" name="humidity" id="humidityInput" value="50">
+                    </div>
+
+                    <!-- Hour Wheel -->
+                    <div class="wheel-container">
+                        <label class="wheel-label">⏰ Hour</label>
+                        <div class="wheel-wrapper">
+                            <div class="wheel-picker" id="hourWheel">
+                                <!-- Generated by JavaScript -->
+                            </div>
+                        </div>
+                        <div class="wheel-display" id="hourDisplay">12:00</div>
+                        <input type="hidden" name="hour" id="hourInput" value="12">
+                        <input type="hidden" name="minute" id="minuteInput" value="00">
+                    </div>
+                </div>
+
+                <!-- TEXT INPUT MODE -->
+                <div class="input-section hidden" id="textSection">
+                    <input
+                        type="number"
+                        id="textTemp"
+                        placeholder="Temperature (°C)"
+                        min="10"
+                        max="35"
+                        step="0.5"
+                        value="18"
+                    >
+
+                    <input
+                        type="number"
+                        id="textHumidity"
+                        placeholder="Humidity (%)"
+                        min="0"
+                        max="100"
+                        step="1"
+                        value="50"
+                    >
+
+                    <input
+                        type="time"
+                        id="textTime"
+                        value="12:00"
+                    >
+                </div>
+
+                <button type="submit" style="margin-top: 20px;">
+                    <i class="fas fa-arrow-down"></i> Insert Data
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- DATABASE TABLE -->
+        <div class="card">
+
+            <h2>Database Data</h2>
+
+            <table>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Temperature</th>
+                    <th>Humidity</th>
+                    <th>Timestamp</th>
+                    <th>Actions</th>
+                </tr>
+
+                {% for row in rows %}
+
+                <tr>
+
+                    <td>{{ row.id }}</td>
+
+                    <td>{{ row.temperature }}</td>
+
+                    <td>{{ row.humidity }}</td>
+
+                    <td>{{ row.timestamp }}</td>
+
+                    <td>
+                        <div class="action-icons">
+                            <button class="action-btn edit-btn" onclick="openEditModal({{ row.id }}, {{ row.temperature }}, {{ row.humidity }}, '{{ row.timestamp }}')" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn delete-btn" onclick="openDeleteModal({{ row.id }})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- EDIT MODAL -->
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeEditModal()">&times;</span>
+        <div class="modal-header">Edit Data</div>
+        <form id="editForm" onsubmit="saveEdit(event)">
+            <input type="hidden" id="editId" value="">
+            <input
+                type="text"
+                id="editTemperature"
+                placeholder="Temperature"
+                required
+            >
+            <input
+                type="text"
+                id="editHumidity"
+                placeholder="Humidity"
+                required
+            >
+            <input
+                type="text"
+                id="editTimestamp"
+                placeholder="Timestamp"
+                required
+            >
+            <div class="modal-buttons">
+                <button type="button" class="cancel-btn" onclick="closeEditModal()">Cancel</button>
+                <button type="submit" style="background: #38bdf8;">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeDeleteModal()">&times;</span>
+        <div class="modal-header">Confirm Delete</div>
+        <p style="margin-bottom: 20px; color: #cbd5e1;">Are you sure you want to delete this record? This action cannot be undone.</p>
+        <div class="modal-buttons">
+            <button type="button" class="cancel-btn" onclick="closeDeleteModal()">Cancel</button>
+            <button type="button" style="background: #ef4444;" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let deleteId = null;
+
+    // EDIT MODAL FUNCTIONS
+    function openEditModal(id, temperature, humidity, timestamp) {
+        document.getElementById('editId').value = id;
+        document.getElementById('editTemperature').value = temperature;
+        document.getElementById('editHumidity').value = humidity;
+        document.getElementById('editTimestamp').value = timestamp;
+        document.getElementById('editModal').style.display = 'block';
+    }
+
+    function closeEditModal() {
+        document.getElementById('editModal').style.display = 'none';
+    }
+
+    function saveEdit(event) {
+        event.preventDefault();
+        const id = document.getElementById('editId').value;
+        const temperature = document.getElementById('editTemperature').value;
+        const humidity = document.getElementById('editHumidity').value;
+        const timestamp = document.getElementById('editTimestamp').value;
+
+        fetch(`/api/edit/${id}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                temperature: temperature,
+                humidity: humidity,
+                timestamp: timestamp
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Data updated successfully!');
+                closeEditModal();
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred');
+        });
+    }
+
+    // DELETE MODAL FUNCTIONS
+    function openDeleteModal(id) {
+        deleteId = id;
+        document.getElementById('deleteModal').style.display = 'block';
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+        deleteId = null;
+    }
+
+    function confirmDelete() {
+        if (deleteId === null) return;
+
+        fetch(`/api/delete/${deleteId}`, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Record deleted successfully!');
+                closeDeleteModal();
+                location.reload();
+            } else {
+                alert('Error: ' + data.error);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred');
+        });
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const editModal = document.getElementById('editModal');
+        const deleteModal = document.getElementById('deleteModal');
+        if (event.target == editModal) {
+            editModal.style.display = 'none';
+        }
+        if (event.target == deleteModal) {
+            deleteModal.style.display = 'none';
+        }
+    }
+
+    // WHEEL PICKER INITIALIZATION
+    class WheelPicker {
+        constructor(id, min, max, value, unit, format) {
+            this.id = id;
+            this.min = min;
+            this.max = max;
+            this.value = value;
+            this.unit = unit;
+            this.format = format;
+            this.init();
+        }
+
+        init() {
+            const wheel = document.getElementById(this.id);
+            wheel.innerHTML = '';
+
+            for (let i = this.min; i <= this.max; i++) {
+                const item = document.createElement('div');
+                item.className = 'wheel-item' + (i === this.value ? ' active' : '');
+                item.textContent = String(i).padStart(2, '0');
+                item.onclick = () => this.selectValue(i);
+                wheel.appendChild(item);
+            }
+
+            this.scrollToValue();
+        }
+
+        selectValue(val) {
+            this.value = val;
+            this.updateDisplay();
+            this.scrollToValue();
+        }
+
+        scrollToValue() {
+            const wheel = document.getElementById(this.id);
+            const items = wheel.querySelectorAll('.wheel-item');
+            items.forEach((item, index) => {
+                item.classList.toggle('active', (this.min + index) === this.value);
+            });
+            
+            const targetIndex = this.value - this.min;
+            const targetScroll = targetIndex * 40 - 70;
+            wheel.scrollTop = targetScroll;
+        }
+
+        updateDisplay() {
+            const displayId = this.id.replace('Wheel', 'Display');
+            const inputId = this.id.replace('Wheel', 'Input');
+            const display = document.getElementById(displayId);
+            const input = document.getElementById(inputId);
+            
+            if (this.format === 'time') {
+                display.textContent = `${String(this.value).padStart(2, '0')}:00`;
+            } else {
+                display.textContent = `${String(this.value).padStart(2, '0')}${this.unit}`;
+            }
+            
+            if (input) input.value = this.value;
+            
+            if (displayId === 'hourDisplay') {
+                document.getElementById('minuteInput').value = '00';
+            }
+        }
+    }
+
+    // Initialize wheel pickers
+    let tempPicker, humidityPicker, hourPicker;
+    let isWheelMode = true;
+
+    document.addEventListener('DOMContentLoaded', () => {
+        tempPicker = new WheelPicker('tempWheel', 10, 35, 18, '°C', 'temp');
+        humidityPicker = new WheelPicker('humidityWheel', 0, 100, 50, '%', 'humidity');
+        hourPicker = new WheelPicker('hourWheel', 0, 23, 12, '', 'time');
+
+        // Toggle input mode
+        const toggle = document.getElementById('inputToggle');
+        const modeLabel = document.getElementById('modeLabel');
+        const wheelSection = document.getElementById('wheelSection');
+        const textSection = document.getElementById('textSection');
+        const textTemp = document.getElementById('textTemp');
+        const textHumidity = document.getElementById('textHumidity');
+        const textTime = document.getElementById('textTime');
+
+        toggle.addEventListener('click', () => {
+            isWheelMode = !isWheelMode;
+            toggle.classList.toggle('active');
+            wheelSection.classList.toggle('hidden');
+            textSection.classList.toggle('hidden');
+            modeLabel.textContent = isWheelMode ? 'Wheel' : 'Type';
+
+            // Sync values when switching modes
+            if (isWheelMode) {
+                // Switch to wheel mode - update wheel from text inputs
+                tempPicker.selectValue(parseFloat(textTemp.value));
+                humidityPicker.selectValue(parseFloat(textHumidity.value));
+                const timeParts = textTime.value.split(':');
+                hourPicker.selectValue(parseInt(timeParts[0]));
+            } else {
+                // Switch to text mode - update text from wheel
+                textTemp.value = tempPicker.value;
+                textHumidity.value = humidityPicker.value;
+                textTime.value = `${String(hourPicker.value).padStart(2, '0')}:00`;
+            }
+        });
+
+        // Sync wheel to text in real-time
+        const originalTempUpdate = tempPicker.updateDisplay.bind(tempPicker);
+        tempPicker.updateDisplay = function() {
+            originalTempUpdate();
+            if (!isWheelMode) document.getElementById('textTemp').value = this.value;
+        };
+
+        const originalHumidityUpdate = humidityPicker.updateDisplay.bind(humidityPicker);
+        humidityPicker.updateDisplay = function() {
+            originalHumidityUpdate();
+            if (!isWheelMode) document.getElementById('textHumidity').value = this.value;
+        };
+
+        const originalHourUpdate = hourPicker.updateDisplay.bind(hourPicker);
+        hourPicker.updateDisplay = function() {
+            originalHourUpdate();
+            if (!isWheelMode) document.getElementById('textTime').value = `${String(this.value).padStart(2, '0')}:00`;
+        };
+
+        // Sync text inputs to wheel when changed
+        textTemp.addEventListener('change', () => {
+            tempPicker.selectValue(parseFloat(textTemp.value));
+        });
+
+        textHumidity.addEventListener('change', () => {
+            humidityPicker.selectValue(parseFloat(textHumidity.value));
+        });
+
+        textTime.addEventListener('change', () => {
+            const timeParts = textTime.value.split(':');
+            hourPicker.selectValue(parseInt(timeParts[0]));
+        });
+    });
+
+    // Handle form submission with timestamp
+    const wheelForm = document.getElementById('wheelForm');
+    if (wheelForm) {
+        wheelForm.addEventListener('submit', function(e) {
+            let hour, temp, humidity;
+
+            if (isWheelMode) {
+                hour = document.getElementById('hourInput').value;
+                temp = document.getElementById('tempInput').value;
+                humidity = document.getElementById('humidityInput').value;
+            } else {
+                const timeParts = document.getElementById('textTime').value.split(':');
+                hour = timeParts[0];
+                temp = document.getElementById('textTemp').value;
+                humidity = document.getElementById('textHumidity').value;
+            }
+
+            const minute = '00';
+            const now = new Date();
+            const timestamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00`;
+            
+            // Update hidden inputs
+            document.getElementById('tempInput').value = temp;
+            document.getElementById('humidityInput').value = humidity;
+            
+            // Remove old timestamp input if exists
+            const oldTimestampInput = this.querySelector('input[name="timestamp"]');
+            if (oldTimestampInput) oldTimestampInput.remove();
+            
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'timestamp';
+            input.value = timestamp;
+            this.appendChild(input);
+            
+            console.log('Form submitted with timestamp:', timestamp);
+        });
+    } else {
+        console.warn('wheelForm not found');
+    }
+</script>
+
+</body>
+</html>

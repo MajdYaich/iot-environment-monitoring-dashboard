@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard IoT | ENET'Com</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<nav class="navbar">
+    <div class="nav-content">
+        <div class="nav-brand">
+            <i class="fa-solid fa-microchip"></i>
+            <span>IoT Monitor</span>
+        </div>
+        <a class="gear-btn" href="/control" id="gearButton" aria-label="Paramètres">
+            <i class="fa-solid fa-sliders"></i>
+        </a>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="screen">
+        <div class="header-section">
+            <div class="header-top">
+                <div>
+                    <div class="location"><i class="fa-solid fa-location-dot"></i> Laboratoire ENET'Com, Sfax</div>
+                    <div class="date-time" id="real-date">Chargement date...</div>
+                </div>
+                <div class="time-box">
+                    <div class="clock-display" id="real-clock">00:00:00</div>
+                </div>
+            </div>
+            <div class="header-main">
+                <div class="temp-display">
+                    <div class="big-temp">{{ temp_ext }}<span>°C</span></div>
+                    <div class="weather-icon"><i class="fa-solid fa-cloud-sun"></i></div>
+                </div>
+                <div class="status-box">
+                    <div class="status-item">
+                        <span class="status-label">État du Système</span>
+                        <span class="status-badge optimal"><i class="fa-solid fa-circle"></i> Optimal</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Environnement</span>
+                        <span class="status-badge stable">Stable</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="widgets-grid">
+            <div class="widget metric-card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fa-solid fa-cloud-sun"></i> Extérieur</span>
+                    <span class="card-trend up"><i class="fa-solid fa-arrow-up"></i></span>
+                </div>
+                <div class="metric-value">{{ temp_ext }}<span class="unit">°C</span></div>
+                <div class="metric-bar"><div class="bar-fill" style="width: 65%"></div></div>
+            </div>
+
+            <div class="widget metric-card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fa-solid fa-microchip"></i> Intérieur Labo</span>
+                    <span class="card-trend down"><i class="fa-solid fa-arrow-down"></i></span>
+                </div>
+                <div class="metric-value">{{ temp_int }}<span class="unit">°C</span></div>
+                <div class="metric-bar"><div class="bar-fill" style="width: 45%"></div></div>
+            </div>
+
+            <div class="widget metric-card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fa-solid fa-wind"></i> Vent</span>
+                </div>
+                <div class="metric-value">{{ wind }}<span class="unit">m/s</span></div>
+                <div class="wind-indicator">
+                    <div class="compass-rose">
+                        <span class="direction" style="transform: rotate(135deg);">SE</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="widget metric-card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fa-solid fa-droplet"></i> Humidité</span>
+                </div>
+                <div class="metric-value">{{ humidity }}<span class="unit">%</span></div>
+                <div class="metric-bar"><div class="bar-fill" style="width: {{ humidity }}%"></div></div>
+            </div>
+
+            <div class="widget metric-card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fa-solid fa-gauge"></i> Pression</span>
+                </div>
+                <div class="metric-value">{{ pressure }}<span class="unit">hPa</span></div>
+                <div class="metric-mini">Normalement élevée</div>
+            </div>
+
+            <div class="widget metric-card">
+                <div class="card-header">
+                    <span class="card-title"><i class="fa-solid fa-sun"></i> Qualité Air</span>
+                    <span class="aqi-badge">{{ aqi }}</span>
+                </div>
+                <div class="metric-value">{{ aqi }}<span class="unit">AQI</span></div>
+                <div class="aqi-status">Qualité Bonne</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="screen">
+        <div class="forecast-header">
+            <h2><i class="fa-solid fa-calendar-days"></i> Prévisions Météo (7 Jours)</h2>
+        </div>
+        <div class="forecast-container" id="forecastContainer">
+            <!-- Forecast cards will be inserted here by JavaScript -->
+        </div>
+    </div>
+
+    <div class="screen screen-analytics">
+        <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> Analytique & Historique</h2>
+        
+        <div class="chart-card">
+            <div class="chart-header">
+                <span><i class="fa-solid fa-temperature-half"></i> Évolution Températures</span>
+            </div>
+            <div class="chart-wrapper"><canvas id="tempChart"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <span><i class="fa-solid fa-water"></i> Humidité Relative</span>
+            </div>
+            <div class="chart-wrapper"><canvas id="humidityChart"></canvas></div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-header">
+                <span><i class="fa-solid fa-gauge-simple-high"></i> Pression & Vent</span>
+            </div>
+            <div class="chart-wrapper"><canvas id="barLineChart"></canvas></div>
+        </div>
+
+        <div class="chart-card compact">
+            <div class="chart-header">
+                <span><i class="fa-solid fa-circle-nodes"></i> Analyse Multi-paramètres</span>
+            </div>
+            <div class="chart-wrapper compact"><canvas id="radarChart"></canvas></div>
+        </div>
+
+        <div class="table-card">
+            <div class="chart-header">
+                <span><i class="fa-solid fa-server"></i> Statut des Nœuds Capteurs</span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>ID Nœud</th>
+                        <th>Emplacement</th>
+                        <th>Batterie</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for node in nodes %}
+                    <tr class="table-row">
+                        <td><span class="node-id">{{ node.id }}</span></td>
+                        <td>{{ node.room }}</td>
+                        <td>
+                            <div class="battery-bar">
+                                <div class="battery-fill" style="width: 75%"></div>
+                            </div>
+                        </td>
+                        <td><span class="status-indicator" style="background-color: {{ node.color }};"></span> {{ node.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-card">
+            <div class="chart-header">
+                <span><i class="fa-solid fa-triangle-exclamation"></i> Journal des Alertes</span>
+            </div>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Heure</th>
+                        <th>Type</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                    <tr class="table-row alert-{{ log.type.lower() }}">
+                        <td><span class="timestamp">{{ log.time }}</span></td>
+                        <td><span class="alert-badge" style="background-color: {{ log.badge }};">{{ log.type }}</span></td>
+                        <td>{{ log.msg }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
